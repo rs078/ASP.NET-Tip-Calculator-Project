@@ -1,0 +1,33 @@
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\appsettings.json
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\New folder (2).staticwebassets.runtime.json
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\New folder (2).staticwebassets.endpoints.json
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\New folder (2).exe
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\New folder (2).deps.json
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\New folder (2).runtimeconfig.json
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\New folder (2).dll
+C:\Users\rahul\New folder (2)\bin\Debug\net8.0\New folder (2).pdb
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).AssemblyInfoInputs.cache
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).AssemblyInfo.cs
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).csproj.CoreCompileInputs.cache
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).MvcApplicationPartsAssemblyInfo.cache
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).RazorAssemblyInfo.cache
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).RazorAssemblyInfo.cs
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\scopedcss\Pages\Shared\_Layout.cshtml.rz.scp.css
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\scopedcss\bundle\New folder (2).styles.css
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\scopedcss\projectbundle\New folder (2).bundle.scp.css
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\swae.build.ex.cache
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).dll
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\refint\New folder (2).dll
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).pdb
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\New folder (2).genruntimeconfig.cache
+C:\Users\rahul\New folder (2)\obj\Debug\net8.0\ref\New folder (2).dll

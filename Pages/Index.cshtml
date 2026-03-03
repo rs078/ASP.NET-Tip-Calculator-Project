@@ -1,0 +1,111 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Tip Splitter";
+}
+
+<div class="topbar">
+    <h1>Tip Splitter</h1>
+
+    <!-- Dark mode toggle -->
+    <button type="button" id="themeToggle" class="btn">Toggle Dark Mode</button>
+</div>
+
+<p>Enter a bill, tip %, and number of people. Then click Calculate.</p>
+
+<form method="post" class="card">
+    <div class="field">
+        <label>Bill Amount ($)</label>
+        <input type="number" step="0.01" min="0" name="BillAmount" value="@Model.BillAmount" required />
+    </div>
+
+    <div class="field">
+        <label>Tip (%)</label>
+        <input type="number" step="0.1" min="0" name="TipPercent" value="@Model.TipPercent" required />
+    </div>
+
+    <div class="field">
+        <label>People</label>
+        <input type="number" step="1" min="1" name="People" value="@Model.People" required />
+    </div>
+
+    <button type="submit" class="btn">Calculate</button>
+</form>
+
+@if (Model.Calculated)
+{
+    <div class="card">
+        <h2>Results</h2>
+        <ul>
+            <li><strong>Tip:</strong> $@Model.TipAmount.ToString("0.00")</li>
+            <li><strong>Total:</strong> $@Model.TotalAmount.ToString("0.00")</li>
+            <li><strong>Per person:</strong> $@Model.PerPerson.ToString("0.00")</li>
+        </ul>
+        <p class="muted">Saved to history below.</p>
+    </div>
+}
+
+<div class="card">
+    <h2>History</h2>
+
+    @if (Model.History == null || Model.History.Count == 0)
+    {
+        <p class="muted">No history yet. Calculate something first.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Bill</th>
+                    <th>Tip %</th>
+                    <th>People</th>
+                    <th>Total</th>
+                    <th>Per Person</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+            @for (int i = 0; i < Model.History.Count; i++)
+            {
+                var r = Model.History[i];
+                <tr>
+                    <td>@r.CreatedAt.ToString("g")</td>
+                    <td>$@r.BillAmount.ToString("0.00")</td>
+                    <td>@r.TipPercent.ToString("0.0")%</td>
+                    <td>@r.People</td>
+                    <td>$@r.TotalAmount.ToString("0.00")</td>
+                    <td>$@r.PerPerson.ToString("0.00")</td>
+                    <td>
+                        <!-- Open receipt in new tab -->
+                        <a class="link" href="/Receipt?index=@i" target="_blank">
+                            Open Receipt
+                        </a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
+
+<script>
+    // Dark mode toggle using localStorage
+    const key = "theme";
+    const btn = document.getElementById("themeToggle");
+
+    function applyTheme(theme) {
+        document.body.classList.toggle("dark", theme === "dark");
+    }
+
+    const saved = localStorage.getItem(key) || "light";
+    applyTheme(saved);
+
+    btn.addEventListener("click", () => {
+        const isDark = document.body.classList.contains("dark");
+        const next = isDark ? "light" : "dark";
+        localStorage.setItem(key, next);
+        applyTheme(next);
+    });
+</script>

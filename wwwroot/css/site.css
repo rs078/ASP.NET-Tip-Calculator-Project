@@ -1,0 +1,108 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+
+/* Simple layout */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.card {
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    margin: 12px 0;
+}
+
+.field {
+    margin-bottom: 10px;
+}
+
+.field input {
+    width: 100%;
+    max-width: 420px;
+    padding: 8px;
+}
+
+.btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #777;
+    cursor: pointer;
+    background: transparent;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th, .table td {
+    border-bottom: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.muted {
+    opacity: 0.75;
+}
+
+.link {
+    text-decoration: underline;
+}
+
+/* ✅ Dark mode */
+body.dark {
+    background: #111;
+    color: #eee;
+}
+
+body.dark .card {
+    border-color: #333;
+}
+
+body.dark .table th, body.dark .table td {
+    border-bottom-color: #333;
+}
+
+body.dark input {
+    background: #1c1c1c;
+    color: #eee;
+    border: 1px solid #333;
+}
+
+body.dark .btn {
+    border-color: #aaa;
+}
