@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\rahul\\New folder (2)\\New folder (2).csproj": {}
+    "C:\\Users\\rahul\\ASP.NET-Tip-Calculator-Project\\New folder (2).csproj": {}
   },
   "projects": {
-    "C:\\Users\\rahul\\New folder (2)\\New folder (2).csproj": {
+    "C:\\Users\\rahul\\ASP.NET-Tip-Calculator-Project\\New folder (2).csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\rahul\\New folder (2)\\New folder (2).csproj",
+        "projectUniqueName": "C:\\Users\\rahul\\ASP.NET-Tip-Calculator-Project\\New folder (2).csproj",
         "projectName": "New folder (2)",
-        "projectPath": "C:\\Users\\rahul\\New folder (2)\\New folder (2).csproj",
+        "projectPath": "C:\\Users\\rahul\\ASP.NET-Tip-Calculator-Project\\New folder (2).csproj",
         "packagesPath": "C:\\Users\\rahul\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\rahul\\New folder (2)\\obj\\",
+        "outputPath": "C:\\Users\\rahul\\ASP.NET-Tip-Calculator-Project\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\rahul\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -43,6 +43,18 @@
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.0, )"
+            },
+            "Microsoft.EntityFrameworkCore.Sqlite": {
+              "target": "Package",
+              "version": "[8.0.0, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",

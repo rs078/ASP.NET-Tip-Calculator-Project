@@ -1,111 +1,226 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Tip Splitter";
+    ViewData["Title"] = "Tip Calculator";
 }
 
-<div class="topbar">
-    <h1>Tip Splitter</h1>
+<div class="page-wrap">
 
-    <!-- Dark mode toggle -->
-    <button type="button" id="themeToggle" class="btn">Toggle Dark Mode</button>
-</div>
+    <!-- Header -->
+    <header class="site-header">
+        <div class="logo">
+            <div class="logo-icon">💸</div>
+            <span class="logo-text">Tip<span>Calc</span></span>
+        </div>
+        <button id="themeToggle" class="theme-btn" title="Toggle dark mode">🌙</button>
+    </header>
 
-<p>Enter a bill, tip %, and number of people. Then click Calculate.</p>
+    <!-- Flash: saved confirmation -->
+    @if (Model.Calculated)
+    {
+        <div class="alert-success animate-in">
+            ✅ Calculation saved to history.
+        </div>
+    }
 
-<form method="post" class="card">
-    <div class="field">
-        <label>Bill Amount ($)</label>
-        <input type="number" step="0.01" min="0" name="BillAmount" value="@Model.BillAmount" required />
-    </div>
-
-    <div class="field">
-        <label>Tip (%)</label>
-        <input type="number" step="0.1" min="0" name="TipPercent" value="@Model.TipPercent" required />
-    </div>
-
-    <div class="field">
-        <label>People</label>
-        <input type="number" step="1" min="1" name="People" value="@Model.People" required />
-    </div>
-
-    <button type="submit" class="btn">Calculate</button>
-</form>
-
-@if (Model.Calculated)
-{
+    <!-- Calculator Card -->
     <div class="card">
-        <h2>Results</h2>
-        <ul>
-            <li><strong>Tip:</strong> $@Model.TipAmount.ToString("0.00")</li>
-            <li><strong>Total:</strong> $@Model.TotalAmount.ToString("0.00")</li>
-            <li><strong>Per person:</strong> $@Model.PerPerson.ToString("0.00")</li>
-        </ul>
-        <p class="muted">Saved to history below.</p>
+        <p class="card-title">Bill Details</p>
+
+        <form method="post" id="calcForm">
+
+            <div class="field">
+                <label for="BillAmount">Bill Amount</label>
+                <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input type="number" id="BillAmount" name="BillAmount"
+                           step="0.01" min="0" required
+                           value="@Model.BillAmount"
+                           placeholder="0.00" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Tip Percentage</label>
+                <div class="presets" id="presetGroup">
+                    <button type="button" class="preset-btn" data-tip="10">10%</button>
+                    <button type="button" class="preset-btn" data-tip="15">15%</button>
+                    <button type="button" class="preset-btn active" data-tip="18">18%</button>
+                    <button type="button" class="preset-btn" data-tip="20">20%</button>
+                    <button type="button" class="preset-btn" data-tip="25">25%</button>
+                </div>
+                <div class="input-wrap">
+                    <span class="input-prefix">%</span>
+                    <input type="number" id="TipPercent" name="TipPercent"
+                           step="0.1" min="0" max="100" required
+                           value="@Model.TipPercent"
+                           placeholder="18.0" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="People">Number of People</label>
+                <div class="input-wrap">
+                    <span class="input-prefix">👤</span>
+                    <input type="number" id="People" name="People"
+                           step="1" min="1" required
+                           value="@Model.People"
+                           placeholder="2" />
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Live results (visible before submit) -->
+            <div id="liveResults" style="display:none; margin-bottom:18px;">
+                <div class="results-grid">
+                    <div class="result-item highlight">
+                        <div class="result-label">Per Person</div>
+                        <div class="result-value" id="livePerPerson">—</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Tip Amount</div>
+                        <div class="result-value" id="liveTip">—</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Total Bill</div>
+                        <div class="result-value" id="liveTotal">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="calc-btn">Save to History →</button>
+        </form>
     </div>
-}
 
-<div class="card">
-    <h2>History</h2>
-
-    @if (Model.History == null || Model.History.Count == 0)
-    {
-        <p class="muted">No history yet. Calculate something first.</p>
-    }
-    else
-    {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Bill</th>
-                    <th>Tip %</th>
-                    <th>People</th>
-                    <th>Total</th>
-                    <th>Per Person</th>
-                    <th>Receipt</th>
-                </tr>
-            </thead>
-            <tbody>
-            @for (int i = 0; i < Model.History.Count; i++)
+    <!-- History -->
+    <div class="card">
+        <div class="section-header">
+            <span class="section-title">History</span>
+            @if (Model.History != null && Model.History.Count > 0)
             {
-                var r = Model.History[i];
-                <tr>
-                    <td>@r.CreatedAt.ToString("g")</td>
-                    <td>$@r.BillAmount.ToString("0.00")</td>
-                    <td>@r.TipPercent.ToString("0.0")%</td>
-                    <td>@r.People</td>
-                    <td>$@r.TotalAmount.ToString("0.00")</td>
-                    <td>$@r.PerPerson.ToString("0.00")</td>
-                    <td>
-                        <!-- Open receipt in new tab -->
-                        <a class="link" href="/Receipt?index=@i" target="_blank">
-                            Open Receipt
-                        </a>
-                    </td>
-                </tr>
+                <span class="badge">@Model.History.Count entries</span>
             }
-            </tbody>
-        </table>
-    }
+        </div>
+
+        @if (Model.History == null || Model.History.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">🧾</div>
+                <p>No calculations yet.</p>
+                <p>Fill in the form above and hit <strong>Save to History</strong>.</p>
+            </div>
+        }
+        else
+        {
+            <div class="history-list">
+                @foreach (var r in Model.History)
+                {
+                    <div class="history-row">
+                        <div class="history-meta">
+                            <span class="history-primary">
+                                $@r.BillAmount.ToString("0.00") bill &nbsp;·&nbsp; @r.TipPercent.ToString("0.#")% tip
+                            </span>
+                            <span class="history-secondary">
+                                @r.People person@(r.People > 1 ? "s" : "") &nbsp;·&nbsp; @r.CreatedAt.ToString("MMM d, h:mm tt")
+                            </span>
+                        </div>
+                        <div class="history-amounts">
+                            <span class="history-total">$@r.TotalAmount.ToString("0.00")</span>
+                            <span class="history-per-person">$@r.PerPerson.ToString("0.00") / person</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <footer class="site-footer">
+        Built with ASP.NET Core Razor Pages
+    </footer>
+
 </div>
 
+@section Scripts {
 <script>
-    // Dark mode toggle using localStorage
-    const key = "theme";
-    const btn = document.getElementById("themeToggle");
+(function () {
+    // ── Theme ──────────────────────────────────────────────────────
+    const root = document.documentElement;
+    const btn  = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('theme') || 'light';
 
-    function applyTheme(theme) {
-        document.body.classList.toggle("dark", theme === "dark");
+    function applyTheme(t) {
+        root.setAttribute('data-theme', t);
+        btn.textContent = t === 'dark' ? '☀️' : '🌙';
     }
 
-    const saved = localStorage.getItem(key) || "light";
     applyTheme(saved);
 
-    btn.addEventListener("click", () => {
-        const isDark = document.body.classList.contains("dark");
-        const next = isDark ? "light" : "dark";
-        localStorage.setItem(key, next);
+    btn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('theme', next);
         applyTheme(next);
     });
+
+    // ── Tip Presets ────────────────────────────────────────────────
+    const tipInput = document.getElementById('TipPercent');
+    const presets  = document.querySelectorAll('.preset-btn');
+
+    function setActivePreset(val) {
+        presets.forEach(b => {
+            b.classList.toggle('active', b.dataset.tip === String(val));
+        });
+    }
+
+    presets.forEach(b => {
+        b.addEventListener('click', () => {
+            tipInput.value = b.dataset.tip;
+            setActivePreset(b.dataset.tip);
+            recalc();
+        });
+    });
+
+    tipInput.addEventListener('input', () => {
+        setActivePreset(tipInput.value);
+        recalc();
+    });
+
+    // ── Live Calculation ───────────────────────────────────────────
+    const billInput   = document.getElementById('BillAmount');
+    const peopleInput = document.getElementById('People');
+    const panel       = document.getElementById('liveResults');
+    const elTip       = document.getElementById('liveTip');
+    const elTotal     = document.getElementById('liveTotal');
+    const elPer       = document.getElementById('livePerPerson');
+
+    function fmt(n) { return '$' + n.toFixed(2); }
+
+    function recalc() {
+        const bill   = parseFloat(billInput.value)   || 0;
+        const tip    = parseFloat(tipInput.value)    || 0;
+        const people = parseInt(peopleInput.value, 10) || 1;
+
+        if (bill <= 0) { panel.style.display = 'none'; return; }
+
+        const tipAmt   = bill * (tip / 100);
+        const total    = bill + tipAmt;
+        const perPerson = total / people;
+
+        elTip.textContent   = fmt(tipAmt);
+        elTotal.textContent = fmt(total);
+        elPer.textContent   = fmt(perPerson);
+
+        panel.style.display = 'block';
+    }
+
+    billInput.addEventListener('input', recalc);
+    peopleInput.addEventListener('input', recalc);
+
+    // Run once on load if values are pre-filled
+    recalc();
+
+    // Mark the current tip preset on load
+    setActivePreset(tipInput.value);
+}());
 </script>
+}
