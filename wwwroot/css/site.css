@@ -381,7 +381,81 @@ body {
     font-weight: 600;
 }
 
+/* ─── Button Row ────────────────────────────────────────────────── */
+.btn-row {
+    display: flex;
+    gap: 10px;
+}
+
+.reset-btn {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all var(--transition);
+}
+
+.reset-btn:hover {
+    border-color: #fc8181;
+    color: #e53e3e;
+    background: #fff5f5;
+}
+
+[data-theme="dark"] .reset-btn:hover {
+    background: #2d1515;
+    border-color: #fc8181;
+    color: #fc8181;
+}
+
+/* ─── Email Button ──────────────────────────────────────────────── */
+.email-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all var(--transition);
+    margin-top: 4px;
+}
+
+.email-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+}
+
 /* ─── Alerts / Flash ────────────────────────────────────────────── */
+.alert-error {
+    background: #fff5f5;
+    border: 1px solid #fc8181;
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #c53030;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+[data-theme="dark"] .alert-error {
+    background: #2d1515;
+    border-color: #fc8181;
+    color: #fc8181;
+}
+
 .alert-success {
     background: var(--green-bg);
     border: 1px solid var(--green);

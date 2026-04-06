@@ -15,14 +15,6 @@
         <button id="themeToggle" class="theme-btn" title="Toggle dark mode">🌙</button>
     </header>
 
-    <!-- Flash: saved confirmation -->
-    @if (Model.Calculated)
-    {
-        <div class="alert-success animate-in">
-            ✅ Calculation saved to history.
-        </div>
-    }
-
     <!-- Calculator Card -->
     <div class="card">
         <p class="card-title">Bill Details</p>
@@ -35,7 +27,7 @@
                     <span class="input-prefix">$</span>
                     <input type="number" id="BillAmount" name="BillAmount"
                            step="0.01" min="0" required
-                           value="@Model.BillAmount"
+                           value="@(Model.BillAmount > 0 ? Model.BillAmount : "")"
                            placeholder="0.00" />
                 </div>
             </div>
@@ -65,13 +57,13 @@
                     <input type="number" id="People" name="People"
                            step="1" min="1" required
                            value="@Model.People"
-                           placeholder="2" />
+                           placeholder="1" />
                 </div>
             </div>
 
             <div class="divider"></div>
 
-            <!-- Live results (visible before submit) -->
+            <!-- Live Results -->
             <div id="liveResults" style="display:none; margin-bottom:18px;">
                 <div class="results-grid">
                     <div class="result-item highlight">
@@ -89,50 +81,12 @@
                 </div>
             </div>
 
-            <button type="submit" class="calc-btn">Save to History →</button>
+            <!-- Buttons -->
+            <div class="btn-row">
+                <button type="button" id="resetBtn" class="reset-btn">Reset</button>
+            </div>
+
         </form>
-    </div>
-
-    <!-- History -->
-    <div class="card">
-        <div class="section-header">
-            <span class="section-title">History</span>
-            @if (Model.History != null && Model.History.Count > 0)
-            {
-                <span class="badge">@Model.History.Count entries</span>
-            }
-        </div>
-
-        @if (Model.History == null || Model.History.Count == 0)
-        {
-            <div class="empty-state">
-                <div class="empty-icon">🧾</div>
-                <p>No calculations yet.</p>
-                <p>Fill in the form above and hit <strong>Save to History</strong>.</p>
-            </div>
-        }
-        else
-        {
-            <div class="history-list">
-                @foreach (var r in Model.History)
-                {
-                    <div class="history-row">
-                        <div class="history-meta">
-                            <span class="history-primary">
-                                $@r.BillAmount.ToString("0.00") bill &nbsp;·&nbsp; @r.TipPercent.ToString("0.#")% tip
-                            </span>
-                            <span class="history-secondary">
-                                @r.People person@(r.People > 1 ? "s" : "") &nbsp;·&nbsp; @r.CreatedAt.ToString("MMM d, h:mm tt")
-                            </span>
-                        </div>
-                        <div class="history-amounts">
-                            <span class="history-total">$@r.TotalAmount.ToString("0.00")</span>
-                            <span class="history-per-person">$@r.PerPerson.ToString("0.00") / person</span>
-                        </div>
-                    </div>
-                }
-            </div>
-        }
     </div>
 
     <footer class="site-footer">
@@ -146,30 +100,30 @@
 (function () {
     // ── Theme ──────────────────────────────────────────────────────
     const root = document.documentElement;
-    const btn  = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('theme') || 'light';
+    const themeBtn = document.getElementById('themeToggle');
+    applyTheme(localStorage.getItem('theme') || 'light');
 
     function applyTheme(t) {
         root.setAttribute('data-theme', t);
-        btn.textContent = t === 'dark' ? '☀️' : '🌙';
+        themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
     }
 
-    applyTheme(saved);
-
-    btn.addEventListener('click', () => {
+    themeBtn.addEventListener('click', () => {
         const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         localStorage.setItem('theme', next);
         applyTheme(next);
     });
 
-    // ── Tip Presets ────────────────────────────────────────────────
-    const tipInput = document.getElementById('TipPercent');
-    const presets  = document.querySelectorAll('.preset-btn');
+    // ── Inputs ─────────────────────────────────────────────────────
+    const billInput   = document.getElementById('BillAmount');
+    const tipInput    = document.getElementById('TipPercent');
+    const peopleInput = document.getElementById('People');
+    const panel       = document.getElementById('liveResults');
+    const presets     = document.querySelectorAll('.preset-btn');
 
+    // ── Tip Presets ────────────────────────────────────────────────
     function setActivePreset(val) {
-        presets.forEach(b => {
-            b.classList.toggle('active', b.dataset.tip === String(val));
-        });
+        presets.forEach(b => b.classList.toggle('active', b.dataset.tip === String(val)));
     }
 
     presets.forEach(b => {
@@ -180,35 +134,25 @@
         });
     });
 
-    tipInput.addEventListener('input', () => {
-        setActivePreset(tipInput.value);
-        recalc();
-    });
+    tipInput.addEventListener('input', () => { setActivePreset(tipInput.value); recalc(); });
 
     // ── Live Calculation ───────────────────────────────────────────
-    const billInput   = document.getElementById('BillAmount');
-    const peopleInput = document.getElementById('People');
-    const panel       = document.getElementById('liveResults');
-    const elTip       = document.getElementById('liveTip');
-    const elTotal     = document.getElementById('liveTotal');
-    const elPer       = document.getElementById('livePerPerson');
-
     function fmt(n) { return '$' + n.toFixed(2); }
 
     function recalc() {
-        const bill   = parseFloat(billInput.value)   || 0;
-        const tip    = parseFloat(tipInput.value)    || 0;
+        const bill   = parseFloat(billInput.value)    || 0;
+        const tip    = parseFloat(tipInput.value)     || 0;
         const people = parseInt(peopleInput.value, 10) || 1;
 
         if (bill <= 0) { panel.style.display = 'none'; return; }
 
-        const tipAmt   = bill * (tip / 100);
-        const total    = bill + tipAmt;
+        const tipAmt    = bill * (tip / 100);
+        const total     = bill + tipAmt;
         const perPerson = total / people;
 
-        elTip.textContent   = fmt(tipAmt);
-        elTotal.textContent = fmt(total);
-        elPer.textContent   = fmt(perPerson);
+        document.getElementById('liveTip').textContent      = fmt(tipAmt);
+        document.getElementById('liveTotal').textContent    = fmt(total);
+        document.getElementById('livePerPerson').textContent = fmt(perPerson);
 
         panel.style.display = 'block';
     }
@@ -216,10 +160,18 @@
     billInput.addEventListener('input', recalc);
     peopleInput.addEventListener('input', recalc);
 
-    // Run once on load if values are pre-filled
-    recalc();
+    // ── Reset ──────────────────────────────────────────────────────
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        billInput.value   = '';
+        tipInput.value    = '18';
+        peopleInput.value = '1';
+        panel.style.display = 'none';
+        setActivePreset('18');
+        billInput.focus();
+    });
 
-    // Mark the current tip preset on load
+    // Init
+    recalc();
     setActivePreset(tipInput.value);
 }());
 </script>
