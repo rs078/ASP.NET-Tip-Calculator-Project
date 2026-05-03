@@ -1,0 +1,177 @@
+@model TipModel
+@{
+    ViewData["Title"] = "Tip Calculator";
+}
+
+<div class="page-wrap">
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="logo">
+            <div class="logo-icon">💸</div>
+            <span class="logo-text">Tip<span>Calc</span></span>
+        </div>
+        <button id="themeToggle" class="theme-btn" title="Toggle dark mode">🌙</button>
+    </header>
+
+    <!-- Calculator Card -->
+    <div class="card">
+        <p class="card-title">Bill Details</p>
+
+        <!-- In MVC: asp-controller and asp-action route the form to HomeController.Index POST -->
+        <form method="post" asp-controller="Home" asp-action="Index" id="calcForm">
+
+            <div class="field">
+                <label for="BillAmount">Bill Amount</label>
+                <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input type="number" id="BillAmount" name="BillAmount"
+                           step="0.01" min="0" required
+                           value="@(Model.BillAmount > 0 ? Model.BillAmount : "")"
+                           placeholder="0.00" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Tip Percentage</label>
+                <div class="presets" id="presetGroup">
+                    <button type="button" class="preset-btn" data-tip="10">10%</button>
+                    <button type="button" class="preset-btn" data-tip="15">15%</button>
+                    <button type="button" class="preset-btn active" data-tip="18">18%</button>
+                    <button type="button" class="preset-btn" data-tip="20">20%</button>
+                    <button type="button" class="preset-btn" data-tip="25">25%</button>
+                </div>
+                <div class="input-wrap">
+                    <span class="input-prefix">%</span>
+                    <input type="number" id="TipPercent" name="TipPercent"
+                           step="0.1" min="0" max="100" required
+                           value="@Model.TipPercent"
+                           placeholder="18.0" />
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="People">Number of People</label>
+                <div class="input-wrap">
+                    <span class="input-prefix">👤</span>
+                    <input type="number" id="People" name="People"
+                           step="1" min="1" required
+                           value="@Model.People"
+                           placeholder="1" />
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Live Results -->
+            <div id="liveResults" style="display:none; margin-bottom:18px;">
+                <div class="results-grid">
+                    <div class="result-item highlight">
+                        <div class="result-label">Per Person</div>
+                        <div class="result-value" id="livePerPerson">—</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Tip Amount</div>
+                        <div class="result-value" id="liveTip">—</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Total Bill</div>
+                        <div class="result-value" id="liveTotal">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="btn-row">
+                <button type="button" id="resetBtn" class="reset-btn">Reset</button>
+            </div>
+
+        </form>
+    </div>
+
+    <footer class="site-footer">
+        Built with ASP.NET Core MVC
+    </footer>
+
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    // ── Theme ──────────────────────────────────────────────────────
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+    applyTheme(localStorage.getItem('theme') || 'light');
+
+    function applyTheme(t) {
+        root.setAttribute('data-theme', t);
+        themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+    }
+
+    themeBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('theme', next);
+        applyTheme(next);
+    });
+
+    // ── Inputs ─────────────────────────────────────────────────────
+    const billInput   = document.getElementById('BillAmount');
+    const tipInput    = document.getElementById('TipPercent');
+    const peopleInput = document.getElementById('People');
+    const panel       = document.getElementById('liveResults');
+    const presets     = document.querySelectorAll('.preset-btn');
+
+    // ── Tip Presets ────────────────────────────────────────────────
+    function setActivePreset(val) {
+        presets.forEach(b => b.classList.toggle('active', b.dataset.tip === String(val)));
+    }
+
+    presets.forEach(b => {
+        b.addEventListener('click', () => {
+            tipInput.value = b.dataset.tip;
+            setActivePreset(b.dataset.tip);
+            recalc();
+        });
+    });
+
+    tipInput.addEventListener('input', () => { setActivePreset(tipInput.value); recalc(); });
+
+    // ── Live Calculation ───────────────────────────────────────────
+    function fmt(n) { return '$' + n.toFixed(2); }
+
+    function recalc() {
+        const bill   = parseFloat(billInput.value)     || 0;
+        const tip    = parseFloat(tipInput.value)      || 0;
+        const people = parseInt(peopleInput.value, 10) || 1;
+
+        if (bill <= 0) { panel.style.display = 'none'; return; }
+
+        const tipAmt    = bill * (tip / 100);
+        const total     = bill + tipAmt;
+        const perPerson = total / people;
+
+        document.getElementById('liveTip').textContent       = fmt(tipAmt);
+        document.getElementById('liveTotal').textContent     = fmt(total);
+        document.getElementById('livePerPerson').textContent = fmt(perPerson);
+
+        panel.style.display = 'block';
+    }
+
+    billInput.addEventListener('input', recalc);
+    peopleInput.addEventListener('input', recalc);
+
+    // ── Reset ──────────────────────────────────────────────────────
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        billInput.value     = '';
+        tipInput.value      = '18';
+        peopleInput.value   = '1';
+        panel.style.display = 'none';
+        setActivePreset('18');
+        billInput.focus();
+    });
+
+    recalc();
+    setActivePreset(tipInput.value);
+}());
+</script>
+}
